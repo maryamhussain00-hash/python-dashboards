@@ -115,7 +115,7 @@ def guess_life_ladder_column(df: pd.DataFrame) -> str:
 # -----------------------------
 # Load data
 # -----------------------------
-st.title("World Happiness Dashboard (Cantril Ladder • World Happiness Report)")
+st.title("World Happiness Dashboard (Cantril Ladder • World Happiness Report) - Maryam Hussain")
 
 with st.spinner("Downloading official WHR Figure 2.1 dataset..."):
     xlsx_bytes = download_whr_excel(WHR_FIG21_XLSX_URL)
