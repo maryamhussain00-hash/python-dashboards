@@ -8,7 +8,7 @@ import streamlit as st
 # -----------------------------
 # Config
 # -----------------------------
-st.set_page_config(page_title="World Happiness Dashboard (Cantril Ladder) - Maryam Hussain", layout="wide")
+st.set_page_config(page_title="World Happiness Dashboard (Cantril Ladder)", layout="wide")
 
 WHR_FIG21_XLSX_URL = "https://files.worldhappiness.report/WHR25_Data_Figure_2.1v3.xlsx"  # official WHR data-sharing file
 
@@ -56,14 +56,12 @@ def load_figure21_df(xlsx_bytes: bytes) -> pd.DataFrame:
             country_col = c
             break
     if country_col is None:
-        # common WHR naming in older datasets is "Country name"
         if "Country name" in df.columns:
             country_col = "Country name"
         else:
             raise ValueError(f"Could not detect a country column in sheet '{best_sheet}'.")
 
     # Standardize: keep only likely numeric columns + country
-    # (We keep everything numeric for flexibility; later user can select columns)
     out = df.copy()
     out.rename(columns={country_col: "Country"}, inplace=True)
     out["Country"] = out["Country"].astype(str).str.strip()
@@ -100,13 +98,11 @@ def guess_life_ladder_column(df: pd.DataFrame) -> str:
         cl = c.lower()
         if any(k in cl for k in ["life ladder", "life evaluation", "ladder", "happiness score", "cantril"]):
             candidates.append(c)
-    # Prefer the most likely "score" column among candidates
+
     if candidates:
-        # Put "life ladder" first if present
         candidates.sort(key=lambda x: ("life ladder" not in x.lower(), len(x)))
         return candidates[0]
 
-    # Fallback: pick the first numeric column
     numeric_cols = [c for c in df.columns if c != "Country" and pd.api.types.is_numeric_dtype(df[c])]
     if not numeric_cols:
         raise ValueError("No numeric columns found to use as a happiness score.")
@@ -125,8 +121,13 @@ with st.spinner("Loading dataset..."):
 
 df = add_continent(raw)
 
+# ---- MINIMAL FIX: auto-detect ladder column and use it everywhere ----
 score_col_default = guess_life_ladder_column(df)
-numeric_cols = [c for c in df.columns if c not in ["Country", "Continent"] and pd.api.types.is_numeric_dtype(df[c])]
+
+numeric_cols = [
+    c for c in df.columns
+    if c not in ["Country", "Continent"] and pd.api.types.is_numeric_dtype(df[c])
+]
 
 # -----------------------------
 # Sidebar controls
@@ -241,7 +242,7 @@ with c1:
     fig_box.update_layout(margin=dict(l=0, r=0, t=40, b=0))
     st.plotly_chart(fig_box, use_container_width=True)
 
-# 4) Scatter: score vs factor
+# 4) Scatter: score vs factor  (REMOVED trendline="ols" to avoid statsmodels/scipy)
 with c2:
     st.subheader("4) Relationship: Happiness vs explanatory factor")
     if factor_col:
@@ -256,7 +257,6 @@ with c2:
             hover_name="Country",
             hover_data={"Rank": True, "Continent": True, factor_col: ":.3f", score_col: ":.3f"},
             title=f"{score_col} vs {factor_col}",
-            trendline="ols",
         )
         fig_scatter.update_layout(margin=dict(l=0, r=0, t=40, b=0))
         st.plotly_chart(fig_scatter, use_container_width=True)
@@ -267,4 +267,3 @@ st.caption(
     "Data source: World Happiness Report (Figure 2.1 data export). "
     "Happiness metric is based on Cantril Ladder (life evaluation)."
 )
-
