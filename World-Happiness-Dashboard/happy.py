@@ -8,7 +8,7 @@ import streamlit as st
 # -----------------------------
 # Config
 # -----------------------------
-st.set_page_config(page_title="World Happiness Dashboard (Cantril Ladder)", layout="wide")
+st.set_page_config(page_title="World Happiness Dashboard (Cantril Ladder) - Maryam Hussain", layout="wide")
 
 WHR_FIG21_XLSX_URL = "https://files.worldhappiness.report/WHR25_Data_Figure_2.1v3.xlsx"  # official WHR data-sharing file
 
