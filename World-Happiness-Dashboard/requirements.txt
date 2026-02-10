@@ -1,0 +1,7 @@
+streamlit==1.37.1
+pandas==2.2.2
+plotly==5.23.0
+requests==2.32.3
+openpyxl==3.1.5
+statsmodels==0.14.2
+country_converter==1.2
